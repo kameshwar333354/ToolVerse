@@ -282,7 +282,7 @@ function loadImage(file){
 function canvasBlob(canvas,type,quality){
  return new Promise(resolve=>canvas.toBlob(resolve,type,quality));
 }
-async function compressImage(){
+ async function compressImage(){
  let file=document.getElementById('compressFile').files[0];
  if(!file)return alert('Please select an image.');
  try{
