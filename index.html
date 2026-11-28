@@ -1,688 +1,113 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ToolVerse - All Tools in One Place</title>
-<meta name="description" content="ToolVerse provides free online image, PDF, QR code, text and calculator tools.">
+<meta name="description" content="Free image, PDF, QR, text and calculator tools in one place.">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
-:root {
- --blue:#3978f6; --purple:#8255ed; --ink:#17233c;
- --muted:#68758c; --bg:#f6f8ff; --line:#e7eaf3;
-}
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;color:var(--ink);background:var(--bg)}
+:root{--blue:#3978f6;--purple:#8255ed;--ink:#17233c;--muted:#68758c;--bg:#f6f8ff;--line:#e7eaf3}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:var(--ink);background:var(--bg)}
 header{background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
 nav{max-width:1150px;margin:auto;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.logo{font-size:25px;font-weight:900;color:var(--blue)}
-.logo span{color:var(--purple)}
+.logo{font-size:25px;font-weight:900;color:var(--blue)}.logo span{color:var(--purple)}
 nav a{color:var(--ink);text-decoration:none;font-size:14px;margin-left:18px}
-.hero{text-align:center;padding:65px 18px 45px;background:linear-gradient(135deg,#edf4ff,#f5efff)}
-.hero h1{font-size:clamp(35px,7vw,58px);margin:0 0 14px}
-.gradient{background:linear-gradient(90deg,var(--blue),var(--purple));color:transparent;background-clip:text}
+.hero{text-align:center;padding:60px 18px 42px;background:linear-gradient(135deg,#edf4ff,#f5efff)}
+.hero h1{font-size:clamp(35px,7vw,58px);margin:0 0 14px}.gradient{background:linear-gradient(90deg,var(--blue),var(--purple));color:transparent;background-clip:text}
 .hero p{color:var(--muted);font-size:17px;line-height:1.6}
-.search{max-width:560px;margin:25px auto;display:flex;background:white;padding:7px;border:1px solid var(--line);border-radius:14px;box-shadow:0 5px 25px #273c6610}
+.search{max-width:560px;margin:25px auto;display:flex;background:white;padding:7px;border:1px solid var(--line);border-radius:14px}
 .search input{flex:1;min-width:0;border:0;outline:0;padding:12px;font-size:15px}
-button,.primary{border:0;border-radius:10px;padding:12px 18px;background:linear-gradient(100deg,var(--blue),var(--purple));color:white;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}
-main{max-width:1150px;margin:auto;padding:35px 5%}
-.section-title{font-size:27px;margin-bottom:8px}
-.sub{color:var(--muted);margin-top:0}
+button,.primary{border:0;border-radius:10px;padding:12px 18px;background:linear-gradient(100deg,var(--blue),var(--purple));color:white;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block}
+button:disabled{opacity:.5}main{max-width:1150px;margin:auto;padding:35px 5%}
+.section-title{font-size:27px;margin-bottom:8px}.sub{color:var(--muted);margin-top:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:17px;margin-top:25px}
-.tool{background:white;border:1px solid var(--line);padding:22px;border-radius:17px;cursor:pointer;transition:.2s}
-.tool:hover{transform:translateY(-4px);box-shadow:0 10px 28px #273c6612;border-color:#aabfff}
-.tool .emoji{font-size:30px}
-.tool h3{margin:14px 0 7px}
-.tool p{color:var(--muted);font-size:13px;line-height:1.5;margin:0}
+.tool{background:white;border:1px solid var(--line);padding:22px;border-radius:17px;transition:.2s}
+.tool:hover{transform:translateY(-3px);box-shadow:0 10px 28px #273c6612}
+.tool .emoji{font-size:30px}.tool h3{margin:14px 0 7px}.tool p{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 14px}
 .panel{display:none;background:white;border:1px solid var(--line);border-radius:18px;padding:24px;margin:25px 0;box-shadow:0 8px 30px #273c6609}
-.panel.active{display:block}
-.panel h2{margin-top:0}
+.panel.active{display:block}.panel h2{margin-top:0}
 input,textarea,select{max-width:100%;width:100%;padding:13px;margin:9px 0 15px;border:1px solid #dce2ef;border-radius:10px;font:inherit}
-textarea{min-height:110px}
-label{font-size:14px;font-weight:bold}
+textarea{min-height:110px}label{font-size:14px;font-weight:bold;display:block}
 .result{margin:15px 0;padding:15px;background:#f0f5ff;border-radius:10px;overflow-wrap:anywhere}
-#qrcode{margin:15px 0}
-#qrcode img{max-width:100%}
-.upload{border:2px dashed #b9c9ed;border-radius:13px;padding:22px;text-align:center;margin:12px 0}
-.preview{max-width:100%;max-height:260px;margin:12px auto;display:block}
-.pricing{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:25px}
-.price{background:white;border:1px solid var(--line);border-radius:17px;padding:25px}
-.price h3{font-size:22px}
-.price strong{font-size:30px}
-footer{text-align:center;background:#17233c;color:white;padding:35px 15px;margin-top:50px}
-footer p{color:#d2daeb;font-size:14px}
-.hidden{display:none}
-.small{font-size:12px;color:var(--muted)}
-.back{background:#eaf0ff;color:#285bd0;margin-bottom:18px}
-@media(max-width:600px){
- nav{padding:13px 4%}nav a{margin-left:8px;font-size:12px}
- .hero{padding:45px 14px 30px}
- main{padding:25px 4%}
- .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
- .tool{padding:15px}
- .tool h3{font-size:15px}
- .tool p{font-size:12px}
- .panel{padding:17px}
-}
+#qrcode{margin:15px 0}#qrcode img,#qrcode canvas{max-width:100%;height:auto}
+.small{font-size:12px;color:var(--muted)}.back{background:#eaf0ff;color:#285bd0;margin-bottom:18px}
+.hidden{display:none!important}.pricing{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:25px}
+.price{background:white;border:1px solid var(--line);border-radius:17px;padding:25px}.price strong{font-size:30px}
+footer{text-align:center;background:#17233c;color:white;padding:35px 15px;margin-top:50px}footer p{color:#d2daeb;font-size:14px}
+@media(max-width:600px){nav{padding:13px 4%}nav a{margin-left:8px;font-size:12px}.hero{padding:42px 14px 28px}main{padding:25px 4%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tool{padding:15px}.tool h3{font-size:15px}.tool p{font-size:12px}.panel{padding:17px}}
 </style>
 </head>
 <body>
-
-<header>
-<nav>
- <div class="logo">Tool<span>Verse.</span></div>
- <div>
-  <a href="#tools">Tools</a>
-  <a href="#pricing">Pricing</a>
- </div>
-</nav>
-</header>
-
+<header><nav><div class="logo">Tool<span>Verse.</span></div><div><a href="#tools">Tools</a><a href="#pricing">Pricing</a></div></nav></header>
 <section class="hero">
- <h1>All your tools.<br><span class="gradient">One powerful place.</span></h1>
- <p>Compress images, convert PDFs, generate QR codes<br>and simplify your everyday digital tasks.</p>
- <div class="search">
-  <input id="search" placeholder="Search for a tool..." oninput="searchTools()">
-  <button onclick="searchTools()">Search</button>
- </div>
- <p class="small">Free online utilities · Simple · Fast</p>
+<h1>All your tools.<br><span class="gradient">One powerful place.</span></h1>
+<p>Compress images, convert PDFs, generate QR codes<br>and simplify everyday digital tasks.</p>
+<div class="search"><input id="search" placeholder="Search for a tool..." oninput="searchTools()"><button onclick="searchTools()">Search</button></div>
+<p class="small">Free online utilities · Simple · Fast</p>
 </section>
-
 <main>
-<section id="tools">
- <h2 class="section-title">Explore all tools</h2>
- <p class="sub">Choose a tool and get started instantly.</p>
- <div class="grid" id="toolGrid">
-  <div class="tool" data-name="image compressor compress image">
-   <div class="emoji">🖼️</div><h3>Image Compressor</h3>
-   <p>Reduce image file size in seconds.</p>
-   <button onclick="openTool('imageTool')">Use tool</button>
-  </div>
-  <div class="tool" data-name="image converter jpg png webp">
-   <div class="emoji">🔄</div><h3>Image Converter</h3>
-   <p>Convert JPG, PNG and WebP images.</p>
-   <button onclick="openTool('convertTool')">Use tool</button>
-  </div>
-  <div class="tool" data-name="qr code generator">
-   <div class="emoji">📱</div><h3>QR Generator</h3>
-   <p>Create QR codes for text and links.</p>
-   <button onclick="openTool('qrTool')">Use tool</button>
-  </div>
-  <div class="tool" data-name="images to pdf converter">
-   <div class="emoji">📄</div><h3>Images to PDF</h3>
-   <p>Combine images into one PDF file.</p>
-   <button onclick="openTool('imagePdfTool')">Use tool</button>
-  </div>
-  <div class="tool" data-name="pdf to images jpg png converter">
-   <div class="emoji">📑</div><h3>PDF to Images</h3>
-   <p>Convert PDF pages into PNG images.</p>
-   <button onclick="openTool('pdfImageTool')">Use tool</button>
-  </div>
-  <div class="tool" data-name="word character counter text">
-   <div class="emoji">✍️</div><h3>Word Counter</h3>
-   <p>Count words, characters and sentences.</p>
-   <button onclick="openTool('wordTool')">Use tool</button>
-  </div>
-  <div class="tool" data-name="percentage calculator maths">
-   <div class="emoji">🧮</div><h3>Percentage Calculator</h3>
-   <p>Calculate percentages easily.</p>
-   <button onclick="openTool('percentTool')">Use tool</button>
- 
-<div class="tool" data-name="pdf size compressor reduce pdf">
- <div class="emoji">📉</div>
- <h3>PDF Size Compressor</h3>
- <p>Reduce PDF size with adjustable quality.</p>
- <button onclick="openTool('optimizePdfTool')">Use tool</button>
-</div>
- </div>
- </div>
- <p id="noResults" class="small hidden">No matching tools found.</p>
-</section>
+<section id="tools"><h2 class="section-title">Explore all tools</h2><p class="sub">Choose a tool and get started instantly.</p><div class="grid" id="toolGrid">
+<div class="tool" data-name="image compressor compress image"><div class="emoji">🖼️</div><h3>Image Compressor</h3><p>Compress images to a chosen file size.</p><button onclick="openTool('imageTool')">Use tool</button></div>
+<div class="tool" data-name="image converter jpg png webp"><div class="emoji">🔄</div><h3>Image Converter</h3><p>Convert JPG, PNG and WebP images.</p><button onclick="openTool('convertTool')">Use tool</button></div>
+<div class="tool" data-name="qr code generator"><div class="emoji">📱</div><h3>QR Generator</h3><p>Create downloadable QR codes for text and links.</p><button onclick="openTool('qrTool')">Use tool</button></div>
+<div class="tool" data-name="images to pdf converter"><div class="emoji">📄</div><h3>Images to PDF</h3><p>Combine images into one PDF file.</p><button onclick="openTool('imagePdfTool')">Use tool</button></div>
+<div class="tool" data-name="pdf to images jpg png converter"><div class="emoji">📑</div><h3>PDF to Images</h3><p>Convert PDF pages into PNG images.</p><button onclick="openTool('pdfImageTool')">Use tool</button></div>
+<div class="tool" data-name="merge pdf combine"><div class="emoji">📚</div><h3>Merge PDF</h3><p>Combine multiple PDF files into one.</p><button onclick="openTool('mergePdfTool')">Use tool</button></div>
+<div class="tool" data-name="split pdf divide"><div class="emoji">✂️</div><h3>Split PDF</h3><p>Split a PDF into two files at a page number.</p><button onclick="openTool('splitPdfTool')">Use tool</button></div>
+<div class="tool" data-name="pdf compressor optimize size"><div class="emoji">📉</div><h3>PDF Size Compressor</h3><p>Re-render pages as images to reduce some PDFs.</p><button onclick="openTool('compressPdfTool')">Use tool</button></div>
+<div class="tool" data-name="word character counter text"><div class="emoji">✍️</div><h3>Word Counter</h3><p>Count words, characters and sentences.</p><button onclick="openTool('wordTool')">Use tool</button></div>
+<div class="tool" data-name="percentage calculator maths"><div class="emoji">🧮</div><h3>Percentage Calculator</h3><p>Calculate percentages easily.</p><button onclick="openTool('percentTool')">Use tool</button></div>
+</div><p id="noResults" class="small hidden">No matching tools found.</p></section>
 
-<section class="panel" id="optimizePdfTool">
- <button class="back" onclick="closeTools()">← All tools</button>
- <h2>📉 PDF Size Compressor</h2>
- <p class="sub">Reduce PDF size by converting its pages into compressed images.</p>
+<section class="panel" id="imageTool"><button class="back" onclick="closeTools()">← All tools</button><h2>🖼️ Image Compressor</h2><p class="sub">Compress images in your browser.</p>
+<label>Select image</label><input type="file" id="compressFile" accept="image/*" onchange="showImageInfo()"><div id="imageInfo" class="result">Original image size will appear here.</div>
+<label>Target size</label><select id="compressTarget"><option value="normal">Normal compression</option><option value="100">Under 100 KB</option><option value="200">Under 200 KB</option><option value="500">Under 500 KB</option><option value="1024">Under 1 MB</option></select>
+<label>Quality for normal mode: <span id="qualityValue">75%</span></label><input type="range" id="quality" min="20" max="95" value="75"><button onclick="compressImage()">Compress image</button><div id="compressResult"></div></section>
 
- <label>Select PDF</label>
- <input type="file" id="optimizeFile" accept=".pdf,application/pdf">
+<section class="panel" id="convertTool"><button class="back" onclick="closeTools()">← All tools</button><h2>🔄 Image Converter</h2><p class="sub">Convert between PNG, JPG and WebP.</p><label>Select image</label><input type="file" id="convertFile" accept="image/*"><label>Output format</label><select id="format"><option value="image/png">PNG</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option></select><button onclick="convertImage()">Convert image</button><div id="convertResult"></div></section>
 
- <label>Compression level</label>
- <select id="pdfCompressionLevel">
-  <option value="low">Smallest size</option>
-  <option value="balanced" selected>Balanced</option>
-  <option value="high">Better quality</option>
- </select>
+<section class="panel" id="qrTool"><button class="back" onclick="closeTools()">← All tools</button><h2>📱 QR Code Generator</h2><p class="sub">Generate a QR code for a website link or text.</p><input id="qrInput" placeholder="Enter your website URL or text"><button onclick="generateQR()">Generate QR code</button><div id="qrcode"></div><a id="qrDownload" class="primary hidden" download="toolverse-qr.png">Download QR Code</a></section>
 
- <button onclick="optimizePDF()">Compress PDF</button>
- <div id="optimizeResult"></div>
+<section class="panel" id="imagePdfTool"><button class="back" onclick="closeTools()">← All tools</button><h2>📄 Images to PDF</h2><p class="sub">Select images and combine them into a PDF.</p><input type="file" id="pdfImages" accept="image/*" multiple><button onclick="imagesToPDF()">Create PDF</button><p id="pdfImageStatus" class="small"></p></section>
+<section class="panel" id="pdfImageTool"><button class="back" onclick="closeTools()">← All tools</button><h2>📑 PDF to Images</h2><p class="sub">Convert PDF pages into PNG images.</p><input type="file" id="pdfFile" accept="application/pdf,.pdf"><button onclick="pdfToImages()">Convert PDF pages</button><div id="pdfResults"></div><p class="small">Large PDFs may take longer on mobile.</p></section>
 
- <p class="small">Note: This method converts pages into images. Text may no longer be selectable or searchable, and links or interactive elements may not be preserved. Compression is not guaranteed to make every PDF smaller.</p>
-</section>
+<section class="panel" id="mergePdfTool"><button class="back" onclick="closeTools()">← All tools</button><h2>📚 Merge PDF</h2><p class="sub">Select two or more PDFs to combine in selection order.</p><input type="file" id="mergeFiles" accept=".pdf,application/pdf" multiple><button onclick="mergePDFs()">Merge PDFs</button><p id="mergeStatus" class="small"></p></section>
+<section class="panel" id="splitPdfTool"><button class="back" onclick="closeTools()">← All tools</button><h2>✂️ Split PDF</h2><p class="sub">Split one PDF into two files.</p><input type="file" id="splitFile" accept=".pdf,application/pdf"><label>Split after page number</label><input type="number" id="splitPage" min="1" placeholder="Example: 3"><button onclick="splitPDF()">Split PDF</button><p id="splitStatus" class="small"></p></section>
+<section class="panel" id="compressPdfTool"><button class="back" onclick="closeTools()">← All tools</button><h2>📉 PDF Size Compressor</h2><p class="sub">Re-render PDF pages as compressed images.</p><input type="file" id="compressPdfFile" accept=".pdf,application/pdf"><label>Compression quality</label><select id="pdfQuality"><option value="0.45">Smaller file (lower quality)</option><option value="0.65" selected>Balanced</option><option value="0.82">Higher quality (larger file)</option></select><button onclick="compressPDF()">Compress PDF</button><div id="compressPdfResult"></div><p class="small">Important: this converts pages into images. Text may no longer be selectable/searchable, and links, forms and accessibility features may be lost. It may not make every PDF smaller.</p></section>
 
-<section class="panel" id="imageTool">
+<section class="panel" id="wordTool"><button class="back" onclick="closeTools()">← All tools</button><h2>✍️ Word Counter</h2><textarea id="wordInput" placeholder="Type or paste text here..." oninput="countWords()"></textarea><div class="result" id="wordResult">Words: 0 · Characters: 0 · Sentences: 0</div></section>
+<section class="panel" id="percentTool"><button class="back" onclick="closeTools()">← All tools</button><h2>🧮 Percentage Calculator</h2><label>Percentage</label><input id="percent" type="number" placeholder="Enter percentage"><label>Of which number?</label><input id="total" type="number" placeholder="Enter number"><button onclick="calculatePercent()">Calculate</button><div id="percentResult" class="result">Your answer will appear here.</div></section>
 
-<section class="panel" id="convertTool">
- <button class="back" onclick="closeTools()">← All tools</button>
- <h2>🔄 Image Converter</h2>
- <p class="sub">Convert between PNG, JPG and WebP.</p>
- <input type="file" id="convertFile" accept="image/*">
- <label>Choose output format</label>
- <select id="format">
-  <option value="image/png">PNG</option>
-  <option value="image/jpeg">JPG</option>
-  <option value="image/webp">WebP</option>
- </select>
- <button onclick="convertImage()">Convert image</button>
- <div id="convertResult"></div>
-</section>
-
-
-  <a id="qrDownload" class="primary hidden" download="toolverse-qr.png">Download QR Code</a>
- <button class="back" onclick="closeTools()">← All tools</button>
- <h2>📱 QR Code Generator</h2>
- <p class="sub">Generate a QR code for a website link or text.</p>
- <input id="qrInput" placeholder="Enter your website URL or text">
- <button onclick="generateQR()">Generate QR code</button>
- <div id="qrcode"></div>
- <button id="qrDownload" class="hidden" onclick="downloadQR()">Download QR</button>
-</section>
-
-<section class="panel" id="imagePdfTool">
- <button class="back" onclick="closeTools()">← All tools</button>
- <h2>📄 Images to PDF</h2>
- <p class="sub">Select one or more images and combine them into a PDF.</p>
- <input type="file" id="pdfImages" accept="image/*" multiple>
- <button onclick="imagesToPDF()">Create PDF</button>
- <p id="pdfImageStatus" class="small"></p>
-</section>
-
-<section class="panel" id="pdfImageTool">
- <button class="back" onclick="closeTools()">← All tools</button>
- <h2>📑 PDF to Images</h2>
- <p class="sub">Convert the pages of a PDF into PNG images.</p>
- <input type="file" id="pdfFile" accept="application/pdf,.pdf">
- <button onclick="pdfToImages()">Convert PDF pages</button>
- <div id="pdfResults"></div>
- <p class="small">Large PDFs may take longer on mobile devices.</p>
-</section>
-
-<section class="panel" id="wordTool">
- <button class="back" onclick="closeTools()">← All tools</button>
- <h2>✍️ Word Counter</h2>
- <textarea id="wordInput" placeholder="Type or paste your text here..." oninput="countWords()"></textarea>
- <div class="result" id="wordResult">Words: 0 · Characters: 0 · Sentences: 0</div>
-</section>
-
-<section class="panel" id="percentTool">
- <button class="back" onclick="closeTools()">← All tools</button>
- <h2>🧮 Percentage Calculator</h2>
- <label>What is the percentage?</label>
- <input id="percent" type="number" placeholder="Enter percentage">
- <label>Of which number?</label>
- <input id="total" type="number" placeholder="Enter number">
- <button onclick="calculatePercent()">Calculate</button>
- <div id="percentResult" class="result">Your answer will appear here.</div>
-</section>
-
-<section id="pricing">
- <h2 class="section-title">Simple plans for everyone</h2>
- <p class="sub">Start free. Upgrade when you need more.</p>
- <div class="pricing">
-  <div class="price">
-   <h3>Free</h3><strong>₹0</strong><p>Forever</p>
-   <p>✓ Basic online tools</p>
-   <p>✓ QR generation</p>
-   <p>✓ Image conversions</p>
-   <p>✓ No account required for basic tools</p>
-   <button onclick="document.getElementById('tools').scrollIntoView()">Get started</button>
-  </div>
-  <div class="price">
-   <h3>Premium ✨</h3><strong>Coming soon</strong>
-   <p>For people who need more.</p>
-   <p>✓ Higher processing limits</p>
-   <p>✓ Batch processing</p>
-   <p>✓ Advanced utilities</p>
-   <p>✓ Extended saved history</p>
-   <button onclick="alert('Premium subscriptions are not available yet.')">Coming soon</button>
-  </div>
- </div>
-</section>
+<section id="pricing"><h2 class="section-title">Simple plans for everyone</h2><p class="sub">Start free. Upgrade when you need more.</p><div class="pricing"><div class="price"><h3>Free</h3><strong>₹0</strong><p>Basic online tools</p><p>QR generation</p><p>Image conversions</p><p>No account required</p><button onclick="document.getElementById('tools').scrollIntoView()">Get started</button></div><div class="price"><h3>Premium ✨</h3><strong>Coming soon</strong><p>For people who need more.</p><p>Higher processing limits</p><p>Batch processing</p><p>Advanced utilities</p><button onclick="alert('Premium is not available yet.')">Coming soon</button></div></div></section>
 </main>
-
-<footer>
- <div class="logo" style="color:white">Tool<span>Verse.</span></div>
- <p>Everything You Need. One Powerful Place.</p>
- <p>Designed & Built by Ansh Kumar</p>
- <p>© <span id="year"></span> ToolVerse. All rights reserved.</p>
- <p class="small">Files are processed in your browser by these tools. External libraries load from their respective CDNs.</p>
-</footer>
+<footer><div class="logo" style="color:white">Tool<span>Verse.</span></div><p>Everything You Need. One Powerful Place.</p><p>Designed &amp; Built by Ansh Kumar</p><p>© <span id="year"></span> ToolVerse. All rights reserved.</p><p class="small">Files are processed in your browser by the tools on this page.</p></footer>
 
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
-
-function openTool(id){
- document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
- document.getElementById(id).classList.add('active');
- document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});
-}
-function closeTools(){
- document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
- document.getElementById('tools').scrollIntoView({behavior:'smooth'});
-}
-function searchTools(){
- let q=document.getElementById('search').value.toLowerCase();
- let cards=document.querySelectorAll('.tool');
- let count=0;
- cards.forEach(c=>{
-  let match=c.dataset.name.includes(q);
-  c.style.display=match?'':'none';
-  if(match)count++;
- });
- document.getElementById('noResults').classList.toggle('hidden',count!==0);
-}
-document.getElementById('quality').addEventListener('input',e=>{
- document.getElementById('qualityValue').textContent=e.target.value+'% quality';
-});
-function loadImage(file){
- return new Promise((resolve,reject)=>{
-  let url=URL.createObjectURL(file);
-  let img=new Image();
-  img.onload=()=>resolve({img,url});
-  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Could not read image'));};
-  img.src=url;
- });
-}
-function canvasBlob(canvas,type,quality){
- return new Promise(resolve=>canvas.toBlob(resolve,type,quality));
-}
- 
-function showImageInfo(){
- const file=document.getElementById('compressFile').files[0];
- const info=document.getElementById('imageInfo');
-
- if(!file){
-  info.textContent='No image selected.';
-  return;
- }
-
- info.innerHTML=
-  'File: '+file.name+'<br>'+
-  'Original size: '+(file.size/1024).toFixed(1)+' KB<br>'+
-  'Dimensions will be checked during compression.';
-}
-
-async function compressImage(){
- const file=document.getElementById('compressFile').files[0];
- if(!file)return alert('Please select an image.');
-
- const mode=document.getElementById('compressTarget').value;
- const target=mode==='normal'?Infinity:Number(mode)*1024;
- const quality=Number(document.getElementById('quality').value)/100;
-
- try{
-  const {img,url}=await loadImage(file);
-  const canvas=document.createElement('canvas');
-  const ctx=canvas.getContext('2d');
-
-  let scale=1;
-  let bestBlob=null;
-
-  for(let attempt=0;attempt<14;attempt++){
-   canvas.width=Math.max(1,Math.round(img.width*scale));
-   canvas.height=Math.max(1,Math.round(img.height*scale));
-
-   ctx.clearRect(0,0,canvas.width,canvas.height);
-   ctx.drawImage(img,0,0,canvas.width,canvas.height);
-
-   if(mode==='normal'){
-    bestBlob=await canvasBlob(canvas,'image/jpeg',quality);
-    break;
-   }
-
-   for(let q=0.85;q>=0.34;q-=0.1){
-    const blob=await canvasBlob(canvas,'image/jpeg',q);
-
-    if(blob&&(!bestBlob||blob.size<bestBlob.size)){
-     bestBlob=blob;
-    }
-
-    if(blob&&blob.size<=target){
-     bestBlob=blob;
-     break;
-    }
-   }
-
-   if(bestBlob&&bestBlob.size<=target)break;
-   scale*=0.85;
-  }
-
-  URL.revokeObjectURL(url);
-
-  if(!bestBlob)throw new Error('Compression failed.');
-
-  const link=URL.createObjectURL(bestBlob);
-  const saved=((1-bestBlob.size/file.size)*100).toFixed(1);
-
-  document.getElementById('compressResult').innerHTML=
-   `<div class="result">
-    Original: ${(file.size/1024).toFixed(1)} KB<br>
-    New size: ${(bestBlob.size/1024).toFixed(1)} KB<br>
-    Size change: ${saved}%<br>
-    Dimensions: ${canvas.width} × ${canvas.height}<br>
-    ${mode!=='normal'&&bestBlob.size>target?'Target size could not be reached for this image.':''}
-   </div>
-   <a class="primary" href="${link}" download="toolverse-compressed.jpg">Download image</a>`;
-
- }catch(e){
-  alert('Image compression failed: '+e.message);
- }
-}
-
-async function convertImage(){
- let file=document.getElementById('convertFile').files[0];
- if(!file)return alert('Please select an image.');
- try{
-  let {img,url}=await loadImage(file);
-  let type=document.getElementById('format').value;
-  let canvas=document.createElement('canvas');
-  canvas.width=img.width;canvas.height=img.height;
-  canvas.getContext('2d').drawImage(img,0,0);
-  let blob=await canvasBlob(canvas,type,.92);
-  URL.revokeObjectURL(url);
-  if(!blob)throw new Error('Conversion failed');
-  let link=URL.createObjectURL(blob);
-  let ext=type.split('/')[1].replace('jpeg','jpg');
-  document.getElementById('convertResult').innerHTML=
-   `<div class="result">Conversion complete!</div><a class="primary" href="${link}" download="toolverse-converted.${ext}">Download converted image</a>`;
- }catch(e){alert(e.message);}
-}
-function generateQR(){
- let value=document.getElementById('qrInput').value.trim();
- if(!value)return alert('Enter some text or a link.');
- let box=document.getElementById('qrcode');
- box.innerHTML='';
- new QRCode(box,{text:value,width:220,height:220,correctLevel:QRCode.CorrectLevel.H});
- document.getElementById('qrDownload').classList.remove('hidden');
-}
-function downloadQR(){
- let box=document.getElementById('qrcode');
- let img=box.querySelector('img');
- let canvas=box.querySelector('canvas');
- let url=img?img.src:(canvas?canvas.toDataURL('image/png'):null);
- if(!url)return;
- let a=document.createElement('a');a.href=url;a.download='toolverse-qr.png';a.click();
-}
-async function imagesToPDF(){
- let files=[...document.getElementById('pdfImages').files];
- if(!files.length)return alert('Select at least one image.');
- try{
-  let {jsPDF}=window.jspdf;
-  let pdf=new jsPDF();
-  for(let i=0;i<files.length;i++){
-   let {img,url}=await loadImage(files[i]);
-   let w=img.width,h=img.height;
-   let ratio=Math.min(190/w,270/h);
-   let pw=w*ratio,ph=h*ratio;
-   if(i>0)pdf.addPage();
-   pdf.addImage(img,'JPEG',(210-pw)/2,(297-ph)/2,pw,ph);
-   URL.revokeObjectURL(url);
-  }
-  pdf.save('toolverse-images.pdf');
-  document.getElementById('pdfImageStatus').textContent='Your PDF has been created.';
- }catch(e){alert('Could not create PDF: '+e.message);}
-}
-async function pdfToImages(){
- let file=document.getElementById('pdfFile').files[0];
- if(!file)return alert('Select a PDF first.');
- try{
-  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  let data=await file.arrayBuffer();
-  let pdf=await pdfjsLib.getDocument({data}).promise;
-  let out=document.getElementById('pdfResults');
-  out.innerHTML='';
-  for(let n=1;n<=pdf.numPages;n++){
-   let page=await pdf.getPage(n);
-   let viewport=page.getViewport({scale:1.5});
-   let canvas=document.createElement('canvas');
-   canvas.width=viewport.width;canvas.height=viewport.height;
-   await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
-   let url=canvas.toDataURL('image/png');
-   let link=document.createElement('a');
-   link.href=url;link.download='toolverse-page-'+n+'.png';
-   link.className='primary';
-   link.textContent='Download page '+n;
-   link.style.display='inline-block';
-   link.style.margin='8px';
-   out.appendChild(link);
-  }
- }catch(e){alert('PDF conversion failed: '+e.message);}
-}
- 
-function downloadPDFBytes(bytes,filename){
- const blob=new Blob([bytes],{type:'application/pdf'});
- const url=URL.createObjectURL(blob);
- const a=document.createElement('a');
- a.href=url;
- a.download=filename;
- document.body.appendChild(a);
- a.click();
- a.remove();
- setTimeout(()=>URL.revokeObjectURL(url),2000);
-}
-
-async function mergePDFs(){
- const files=[...document.getElementById('mergeFiles').files];
- const status=document.getElementById('mergeStatus');
-
- if(files.length<2){
-  return alert('Please select at least two PDF files.');
- }
-
- if(files.some(f=>f.size>50*1024*1024)){
-  return alert('Please use PDF files smaller than 50 MB each.');
- }
-
- try{
-  status.textContent='Merging PDFs...';
-
-  const merged=await PDFLib.PDFDocument.create();
-
-  for(const file of files){
-   const source=await PDFLib.PDFDocument.load(
-    await file.arrayBuffer()
-   );
-
-   const pages=await merged.copyPages(
-    source,source.getPageIndices()
-   );
-
-   pages.forEach(page=>merged.addPage(page));
-  }
-
-  const bytes=await merged.save();
-  downloadPDFBytes(bytes,'toolverse-merged.pdf');
-
-  status.textContent='Successfully merged '+files.length+' PDF files!';
- }catch(e){
-  status.textContent='';
-  alert('Could not merge PDFs. Check whether a file is password-protected or damaged.');
- }
-}
-
-async function splitPDF(){
- const file=document.getElementById('splitFile').files[0];
- const pageValue=document.getElementById('splitPage').value;
- const status=document.getElementById('splitStatus');
-
- if(!file)return alert('Please select a PDF.');
- if(!pageValue)return alert('Enter the page number.');
-
- try{
-  status.textContent='Splitting PDF...';
-
-  const source=await PDFLib.PDFDocument.load(
-   await file.arrayBuffer()
-  );
-
-  const total=source.getPageCount();
-  const splitAt=Number(pageValue);
-
-  if(!Number.isInteger(splitAt)||splitAt<1||splitAt>=total){
-   status.textContent='';
-   return alert('Choose a page from 1 to '+(total-1)+'.');
-  }
-
-  const first=await PDFLib.PDFDocument.create();
-  const second=await PDFLib.PDFDocument.create();
-
-  const firstPages=await first.copyPages(
-   source,Array.from({length:splitAt},(_,i)=>i)
-  );
-
-  const secondPages=await second.copyPages(
-   source,Array.from({length:total-splitAt},(_,i)=>i+splitAt)
-  );
-
-  firstPages.forEach(p=>first.addPage(p));
-  secondPages.forEach(p=>second.addPage(p));
-
-  const firstBytes=await first.save();
-  const secondBytes=await second.save();
-
-  downloadPDFBytes(firstBytes,'toolverse-part-1.pdf');
-
-  setTimeout(()=>{
-   downloadPDFBytes(secondBytes,'toolverse-part-2.pdf');
-  },500);
-
-  status.textContent='Success! Both PDF parts are ready.';
- }catch(e){
-  status.textContent='';
-  alert('Could not split this PDF. Check whether it is damaged or password-protected.');
- }
-}
-
-async function optimizePDF(){
- const file=document.getElementById('optimizeFile').files[0];
- const result=document.getElementById('optimizeResult');
-
- if(!file)return alert('Please select a PDF.');
- if(file.size>30*1024*1024){
-  return alert('Please select a PDF smaller than 30 MB.');
- }
-
- const levels={
-  low:{scale:0.85,quality:0.42},
-  balanced:{scale:1.2,quality:0.65},
-  high:{scale:1.6,quality:0.82}
- };
-
- try{
-  result.textContent='Reading PDF...';
-
-  pdfjsLib.GlobalWorkerOptions.workerSrc=
-   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-  const data=await file.arrayBuffer();
-  const source=await pdfjsLib.getDocument({data}).promise;
-
-  if(source.numPages>30){
-   result.textContent='';
-   return alert('For this version, please use a PDF with 30 pages or fewer.');
-  }
-
-  const setting=levels[
-   document.getElementById('pdfCompressionLevel').value
-  ];
-
-  let output=null;
-
-  for(let n=1;n<=source.numPages;n++){
-   result.textContent='Compressing page '+n+' of '+source.numPages+'...';
-
-   const page=await source.getPage(n);
-   const viewport=page.getViewport({scale:setting.scale});
-
-   const canvas=document.createElement('canvas');
-   canvas.width=Math.ceil(viewport.width);
-   canvas.height=Math.ceil(viewport.height);
-
-   await page.render({
-    canvasContext:canvas.getContext('2d'),
-    viewport:viewport
-   }).promise;
-
-   const image=canvas.toDataURL('image/jpeg',setting.quality);
-
-   if(!output){
-    output=new jspdf.jsPDF({
-     unit:'pt',
-     format:[viewport.width,viewport.height],
-     compress:true
-    });
-   }else{
-    output.addPage([viewport.width,viewport.height]);
-   }
-
-   output.addImage(
-    image,'JPEG',0,0,viewport.width,viewport.height,
-    undefined,'FAST'
-   );
-
-   canvas.width=1;
-   canvas.height=1;
-  }
-
-  const bytes=new Uint8Array(output.output('arraybuffer'));
-  const oldKB=(file.size/1024).toFixed(1);
-  const newKB=(bytes.length/1024).toFixed(1);
-
-  downloadPDFBytes(bytes,'toolverse-compressed.pdf');
-
-  if(bytes.length<file.size){
-   const reduced=((1-bytes.length/file.size)*100).toFixed(1);
-   result.innerHTML=
-    `<div class="result">
-     Original size: ${oldKB} KB<br>
-     Compressed size: ${newKB} KB<br>
-     Size reduced by: ${reduced}%
-     </div>`;
-  }else{
-   result.innerHTML=
-    `<div class="result">
-     Original size: ${oldKB} KB<br>
-     New size: ${newKB} KB<br>
-     This PDF did not become smaller. Try another compression level.
-     </div>`;
-  }
-
- }catch(e){
-  result.textContent='';
-  alert('PDF compression failed: '+e.message);
- }
-}
-function countWords(){
- let t=document.getElementById('wordInput').value.trim();
- let words=t?t.split(/\s+/).length:0;
- let chars=document.getElementById('wordInput').value.length;
- let sentences=t?(t.match(/[.!?]+/g)||[]).length:0;
- document.getElementById('wordResult').textContent=
-  `Words: ${words} · Characters: ${chars} · Sentences: ${sentences}`;
-}
-function calculatePercent(){
- let p=Number(document.getElementById('percent').value);
- let n=Number(document.getElementById('total').value);
- if(document.getElementById('percent').value===''||document.getElementById('total').value==='')
-  return alert('Enter both numbers.');
- document.getElementById('percentResult').textContent=
-  `${p}% of ${n} = ${(p*n/100).toLocaleString()}`;
-}
+function openTool(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));const panel=document.getElementById(id);if(!panel)return alert('This tool is temporarily unavailable.');panel.classList.add('active');panel.scrollIntoView({behavior:'smooth',block:'start'});}
+function closeTools(){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById('tools').scrollIntoView({behavior:'smooth'});}
+function searchTools(){const q=document.getElementById('search').value.toLowerCase().trim();let count=0;document.querySelectorAll('.tool').forEach(c=>{const match=c.dataset.name.includes(q);c.style.display=match?'':'none';if(match)count++;});document.getElementById('noResults').classList.toggle('hidden',count!==0);}
+document.getElementById('quality').addEventListener('input',e=>document.getElementById('qualityValue').textContent=e.target.value+'%');
+function loadImage(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>resolve({img,url});img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Could not read image.'));};img.src=url;});}
+function canvasBlob(canvas,type,quality){return new Promise(resolve=>canvas.toBlob(resolve,type,quality));}
+function showImageInfo(){const f=document.getElementById('compressFile').files[0];document.getElementById('imageInfo').textContent=f?`Original file: ${f.name} · Size: ${(f.size/1024).toFixed(1)} KB`:'No image selected.';}
+async function compressImage(){const file=document.getElementById('compressFile').files[0];if(!file)return alert('Please select an image.');let url;try{const loaded=await loadImage(file);const img=loaded.img;url=loaded.url;const canvas=document.createElement('canvas');const ctx=canvas.getContext('2d');const mode=document.getElementById('compressTarget').value;const target=mode==='normal'?Infinity:Number(mode)*1024;let scale=1,best=null;for(let attempt=0;attempt<15;attempt++){canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));ctx.drawImage(img,0,0,canvas.width,canvas.height);const qualities=mode==='normal'?[Number(document.getElementById('quality').value)/100]:[0.85,0.75,0.65,0.55,0.45,0.35];for(const q of qualities){const b=await canvasBlob(canvas,'image/jpeg',q);if(b&&(!best||b.size<best.size))best=b;if(b&&b.size<=target)break;}if(mode==='normal'||(best&&best.size<=target))break;scale*=0.85;}URL.revokeObjectURL(url);if(!best)throw new Error('Compression failed.');const outUrl=URL.createObjectURL(best);const change=((1-best.size/file.size)*100).toFixed(1);document.getElementById('compressResult').innerHTML=`<div class="result">Original: ${(file.size/1024).toFixed(1)} KB<br>New size: ${(best.size/1024).toFixed(1)} KB<br>Size change: ${change}%<br>Dimensions: ${canvas.width} × ${canvas.height}<br>${mode!=='normal'&&best.size>target?'Target could not be reached for this image.':''}</div><a class="primary" href="${outUrl}" download="toolverse-compressed.jpg">Download image</a>`;}catch(e){if(url)URL.revokeObjectURL(url);alert(e.message);}}
+async function convertImage(){const file=document.getElementById('convertFile').files[0];if(!file)return alert('Please select an image.');let url;try{const x=await loadImage(file);url=x.url;const type=document.getElementById('format').value;const c=document.createElement('canvas');c.width=x.img.width;c.height=x.img.height;c.getContext('2d').drawImage(x.img,0,0);const b=await canvasBlob(c,type,.92);URL.revokeObjectURL(url);if(!b)throw new Error('Conversion failed.');const u=URL.createObjectURL(b);const ext=type.split('/')[1].replace('jpeg','jpg');document.getElementById('convertResult').innerHTML=`<div class="result">Conversion complete · ${(b.size/1024).toFixed(1)} KB</div><a class="primary" href="${u}" download="toolverse-converted.${ext}">Download converted image</a>`;}catch(e){if(url)URL.revokeObjectURL(url);alert(e.message);}}
+let qrUrl=null;
+function generateQR(){const value=document.getElementById('qrInput').value.trim();if(!value)return alert('Enter text or a website link.');const box=document.getElementById('qrcode');const link=document.getElementById('qrDownload');box.innerHTML='';link.classList.add('hidden');if(qrUrl){URL.revokeObjectURL(qrUrl);qrUrl=null;}new QRCode(box,{text:value,width:280,height:280,correctLevel:QRCode.CorrectLevel.H});const canvas=box.querySelector('canvas');if(!canvas)return alert('QR generation failed.');canvas.toBlob(blob=>{if(!blob)return alert('Could not prepare QR image.');qrUrl=URL.createObjectURL(blob);link.href=qrUrl;link.classList.remove('hidden');},'image/png');}
+async function imagesToPDF(){const files=[...document.getElementById('pdfImages').files];if(!files.length)return alert('Select at least one image.');try{const {jsPDF}=window.jspdf;const pdf=new jsPDF();for(let i=0;i<files.length;i++){const x=await loadImage(files[i]);const ratio=Math.min(190/x.img.width,270/x.img.height);const w=x.img.width*ratio,h=x.img.height*ratio;if(i)pdf.addPage();pdf.addImage(x.img,'JPEG',(210-w)/2,(297-h)/2,w,h);URL.revokeObjectURL(x.url);}pdf.save('toolverse-images.pdf');document.getElementById('pdfImageStatus').textContent='PDF created.';}catch(e){alert('Could not create PDF: '+e.message);}}
+async function pdfToImages(){const file=document.getElementById('pdfFile').files[0];if(!file)return alert('Select a PDF first.');try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const out=document.getElementById('pdfResults');out.innerHTML='';for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n);const vp=page.getViewport({scale:1.4});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download=`toolverse-page-${n}.png`;a.className='primary';a.style.margin='6px';a.textContent='Download page '+n;out.appendChild(a);}}
+catch(e){alert('PDF conversion failed: '+e.message);}}
+function downloadPDFBytes(bytes,name){const blob=new Blob([bytes],{type:'application/pdf'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);}
+async function mergePDFs(){const files=[...document.getElementById('mergeFiles').files];const status=document.getElementById('mergeStatus');if(files.length<2)return alert('Select at least two PDF files.');try{status.textContent='Merging...';const merged=await PDFLib.PDFDocument.create();for(const f of files){const src=await PDFLib.PDFDocument.load(await f.arrayBuffer());const pages=await merged.copyPages(src,src.getPageIndices());pages.forEach(p=>merged.addPage(p));}downloadPDFBytes(await merged.save(),'toolverse-merged.pdf');status.textContent='Merged successfully.';}catch(e){status.textContent='';alert('Could not merge these PDFs. They may be damaged or password-protected.');}}
+async function splitPDF(){const f=document.getElementById('splitFile').files[0];const v=Number(document.getElementById('splitPage').value);const status=document.getElementById('splitStatus');if(!f)return alert('Select a PDF.');try{const src=await PDFLib.PDFDocument.load(await f.arrayBuffer());const total=src.getPageCount();if(!Number.isInteger(v)||v<1||v>=total)return alert(`Enter a split page from 1 to ${total-1}.`);const a=await PDFLib.PDFDocument.create(),b=await PDFLib.PDFDocument.create();(await a.copyPages(src,Array.from({length:v},(_,i)=>i))).forEach(p=>a.addPage(p));(await b.copyPages(src,Array.from({length:total-v},(_,i)=>i+v))).forEach(p=>b.addPage(p));downloadPDFBytes(await a.save(),'toolverse-part-1.pdf');setTimeout(async()=>downloadPDFBytes(await b.save(),'toolverse-part-2.pdf'),500);status.textContent='Both parts prepared. If your browser blocks a second download, allow multiple downloads for this site.';}catch(e){alert('Could not split this PDF.');}}
+async function compressPDF(){const f=document.getElementById('compressPdfFile').files[0];const result=document.getElementById('compressPdfResult');if(!f)return alert('Select a PDF.');if(f.size>25*1024*1024)return alert('Please use a PDF under 25 MB.');try{result.textContent='Loading PDF...';pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;if(pdf.numPages>25)return alert('This version supports up to 25 pages at a time.');const quality=Number(document.getElementById('pdfQuality').value);let output=null;for(let n=1;n<=pdf.numPages;n++){result.textContent=`Processing page ${n} of ${pdf.numPages}...`;const page=await pdf.getPage(n);const vp=page.getViewport({scale:quality===0.45?.9:quality===0.65?1.15:1.5});const c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;const img=c.toDataURL('image/jpeg',quality);if(!output)output=new window.jspdf.jsPDF({unit:'pt',format:[vp.width,vp.height],compress:true});else output.addPage([vp.width,vp.height]);output.addImage(img,'JPEG',0,0,vp.width,vp.height,undefined,'FAST');c.width=1;c.height=1;}const bytes=new Uint8Array(output.output('arraybuffer'));downloadPDFBytes(bytes,'toolverse-compressed.pdf');const pct=((1-bytes.length/f.size)*100).toFixed(1);result.innerHTML=`<div class="result">Original: ${(f.size/1024).toFixed(1)} KB<br>New: ${(bytes.length/1024).toFixed(1)} KB<br>${bytes.length<f.size?'Reduced by '+pct+'%':'This file did not become smaller.'}</div>`;}catch(e){result.textContent='';alert('PDF compression failed. The file may be damaged or unsupported.');}}
+function countWords(){const t=document.getElementById('wordInput').value.trim();const words=t?t.split(/\s+/).length:0;const chars=document.getElementById('wordInput').value.length;const sentences=t?(t.match(/[.!?]+/g)||[]).length:0;document.getElementById('wordResult').textContent=`Words: ${words} · Characters: ${chars} · Sentences: ${sentences}`;}
+function calculatePercent(){const p=document.getElementById('percent').value,n=document.getElementById('total').value;if(p===''||n==='')return alert('Enter both numbers.');document.getElementById('percentResult').textContent=`${p}% of ${n} = ${(Number(p)*Number(n)/100).toLocaleString()}`;}
 </script>
 </body>
-</html>
+ </html>
