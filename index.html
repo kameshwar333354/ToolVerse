@@ -10,7 +10,7 @@
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
-:root{--blue:#3978f6;--purple:#8255ed;--ink:#17233c;--muted:#68758c;--bg:#f6f8ff;--line:#e7eaf3}
+:root{--blue:#3978f6;--purple:#8255ed;--ink:#17233c;--muted:#68758c;--bg:#f6f8ff;--line:#e7eaf3;--card:#ffffff}
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:var(--ink);background:var(--bg)}
 header{background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
 nav{max-width:1150px;margin:auto;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -38,11 +38,19 @@ textarea{min-height:110px}label{font-size:14px;font-weight:bold;display:block}
 .hidden{display:none!important}.pricing{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:25px}
 .price{background:white;border:1px solid var(--line);border-radius:17px;padding:25px}.price strong{font-size:30px}
 footer{text-align:center;background:#17233c;color:white;padding:35px 15px;margin-top:50px}footer p{color:#d2daeb;font-size:14px}
+html[data-theme="dark"]{--ink:#eef2ff;--muted:#aab5ca;--bg:#0d1423;--line:#29354a;--card:#172235}
+html[data-theme="dark"] header,html[data-theme="dark"] .search,html[data-theme="dark"] .tool,html[data-theme="dark"] .panel,html[data-theme="dark"] .price{background:var(--card)}
+html[data-theme="dark"] .hero{background:linear-gradient(135deg,#17243b,#241b3d)}
+html[data-theme="dark"] .search input,html[data-theme="dark"] input,html[data-theme="dark"] textarea,html[data-theme="dark"] select{background:#111c2e;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .result{background:#202e46;color:var(--ink)}
+html[data-theme="dark"] .back{background:#263957;color:#dce7ff}
+.theme-toggle{background:#eaf0ff;color:#285bd0;padding:10px 12px;white-space:nowrap}
+html[data-theme="dark"] .theme-toggle{background:#263957;color:#eef2ff}
 @media(max-width:600px){nav{padding:13px 4%}nav a{margin-left:8px;font-size:12px}.hero{padding:42px 14px 28px}main{padding:25px 4%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tool{padding:15px}.tool h3{font-size:15px}.tool p{font-size:12px}.panel{padding:17px}}
 </style>
 </head>
 <body>
-<header><nav><div class="logo">Tool<span>Verse.</span></div><div><a href="#tools">Tools</a><a href="#pricing">Pricing</a></div></nav></header>
+<header><nav><div class="logo">Tool<span>Verse.</span></div><div><a href="#tools">Tools</a><a href="#pricing">Pricing</a> <button id="themeToggle" class="theme-toggle" onclick="toggleTheme()">🌙 Dark</button></div></nav></header>
 <section class="hero">
 <h1>All your tools.<br><span class="gradient">One powerful place.</span></h1>
 <p>Compress images, convert PDFs, generate QR codes<br>and simplify everyday digital tasks.</p>
@@ -88,6 +96,9 @@ footer{text-align:center;background:#17233c;color:white;padding:35px 15px;margin
 
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
+function applyTheme(theme){document.documentElement.dataset.theme=theme;document.getElementById('themeToggle').textContent=theme==='dark'?'☀️ Light':'🌙 Dark';}
+function toggleTheme(){const next=document.documentElement.dataset.theme==='dark'?'light':'dark';applyTheme(next);try{localStorage.setItem('toolverse-theme',next);}catch(e){}}
+let initialTheme='light';try{initialTheme=localStorage.getItem('toolverse-theme')||'light';}catch(e){}applyTheme(initialTheme);
 function openTool(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));const panel=document.getElementById(id);if(!panel)return alert('This tool is temporarily unavailable.');panel.classList.add('active');panel.scrollIntoView({behavior:'smooth',block:'start'});}
 function closeTools(){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById('tools').scrollIntoView({behavior:'smooth'});}
 function searchTools(){const q=document.getElementById('search').value.toLowerCase().trim();let count=0;document.querySelectorAll('.tool').forEach(c=>{const match=c.dataset.name.includes(q);c.style.display=match?'':'none';if(match)count++;});document.getElementById('noResults').classList.toggle('hidden',count!==0);}
@@ -110,4 +121,4 @@ function countWords(){const t=document.getElementById('wordInput').value.trim();
 function calculatePercent(){const p=document.getElementById('percent').value,n=document.getElementById('total').value;if(p===''||n==='')return alert('Enter both numbers.');document.getElementById('percentResult').textContent=`${p}% of ${n} = ${(Number(p)*Number(n)/100).toLocaleString()}`;}
 </script>
 </body>
- </html>
+                                                                                                                                </html>
