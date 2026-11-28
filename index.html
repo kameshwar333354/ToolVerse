@@ -132,23 +132,40 @@ footer p{color:#d2daeb;font-size:14px}
    <div class="emoji">🧮</div><h3>Percentage Calculator</h3>
    <p>Calculate percentages easily.</p>
    <button onclick="openTool('percentTool')">Use tool</button>
-  </div>
+ 
+<div class="tool" data-name="pdf size compressor reduce pdf">
+ <div class="emoji">📉</div>
+ <h3>PDF Size Compressor</h3>
+ <p>Reduce PDF size with adjustable quality.</p>
+ <button onclick="openTool('optimizePdfTool')">Use tool</button>
+</div>
+ </div>
  </div>
  <p id="noResults" class="small hidden">No matching tools found.</p>
 </section>
 
-<section class="panel" id="imageTool">
+<section class="panel" id="optimizePdfTool">
  <button class="back" onclick="closeTools()">← All tools</button>
- <h2>🖼️ Image Compressor</h2>
- <p class="sub">Compress an image directly in your browser.</p>
- <label>Select image</label>
- <input type="file" id="compressFile" accept="image/*">
- <label>Image quality</label>
- <input type="range" id="quality" min="20" max="95" value="70">
- <p id="qualityValue">70% quality</p>
- <button onclick="compressImage()">Compress image</button>
- <div id="compressResult"></div>
+ <h2>📉 PDF Size Compressor</h2>
+ <p class="sub">Reduce PDF size by converting its pages into compressed images.</p>
+
+ <label>Select PDF</label>
+ <input type="file" id="optimizeFile" accept=".pdf,application/pdf">
+
+ <label>Compression level</label>
+ <select id="pdfCompressionLevel">
+  <option value="low">Smallest size</option>
+  <option value="balanced" selected>Balanced</option>
+  <option value="high">Better quality</option>
+ </select>
+
+ <button onclick="optimizePDF()">Compress PDF</button>
+ <div id="optimizeResult"></div>
+
+ <p class="small">Note: This method converts pages into images. Text may no longer be selectable or searchable, and links or interactive elements may not be preserved. Compression is not guaranteed to make every PDF smaller.</p>
 </section>
+
+<section class="panel" id="imageTool">
 
 <section class="panel" id="convertTool">
  <button class="back" onclick="closeTools()">← All tools</button>
@@ -165,7 +182,8 @@ footer p{color:#d2daeb;font-size:14px}
  <div id="convertResult"></div>
 </section>
 
-<section class="panel" id="qrTool">
+
+  <a id="qrDownload" class="primary hidden" download="toolverse-qr.png">Download QR Code</a>
  <button class="back" onclick="closeTools()">← All tools</button>
  <h2>📱 QR Code Generator</h2>
  <p class="sub">Generate a QR code for a website link or text.</p>
@@ -283,24 +301,89 @@ function loadImage(file){
 function canvasBlob(canvas,type,quality){
  return new Promise(resolve=>canvas.toBlob(resolve,type,quality));
 }
- async function compressImage(){
- let file=document.getElementById('compressFile').files[0];
- if(!file)return alert('Please select an image.');
- try{
-  let {img,url}=await loadImage(file);
-  let canvas=document.createElement('canvas');
-  canvas.width=img.width;canvas.height=img.height;
-  canvas.getContext('2d').drawImage(img,0,0);
-  let blob=await canvasBlob(canvas,'image/jpeg',Number(document.getElementById('quality').value)/100);
-  URL.revokeObjectURL(url);
-  if(!blob)throw new Error('Compression failed');
-  let link=URL.createObjectURL(blob);
-  let saved=((1-blob.size/file.size)*100).toFixed(1);
-  document.getElementById('compressResult').innerHTML=
-   `<div class="result">Original: ${(file.size/1024).toFixed(1)} KB<br>New size: ${(blob.size/1024).toFixed(1)} KB<br>Size change: ${saved}%</div>
-   <a class="primary" href="${link}" download="toolverse-compressed.jpg">Download image</a>`;
- }catch(e){alert(e.message);}
+ 
+function showImageInfo(){
+ const file=document.getElementById('compressFile').files[0];
+ const info=document.getElementById('imageInfo');
+
+ if(!file){
+  info.textContent='No image selected.';
+  return;
+ }
+
+ info.innerHTML=
+  'File: '+file.name+'<br>'+
+  'Original size: '+(file.size/1024).toFixed(1)+' KB<br>'+
+  'Dimensions will be checked during compression.';
 }
+
+async function compressImage(){
+ const file=document.getElementById('compressFile').files[0];
+ if(!file)return alert('Please select an image.');
+
+ const mode=document.getElementById('compressTarget').value;
+ const target=mode==='normal'?Infinity:Number(mode)*1024;
+ const quality=Number(document.getElementById('quality').value)/100;
+
+ try{
+  const {img,url}=await loadImage(file);
+  const canvas=document.createElement('canvas');
+  const ctx=canvas.getContext('2d');
+
+  let scale=1;
+  let bestBlob=null;
+
+  for(let attempt=0;attempt<14;attempt++){
+   canvas.width=Math.max(1,Math.round(img.width*scale));
+   canvas.height=Math.max(1,Math.round(img.height*scale));
+
+   ctx.clearRect(0,0,canvas.width,canvas.height);
+   ctx.drawImage(img,0,0,canvas.width,canvas.height);
+
+   if(mode==='normal'){
+    bestBlob=await canvasBlob(canvas,'image/jpeg',quality);
+    break;
+   }
+
+   for(let q=0.85;q>=0.34;q-=0.1){
+    const blob=await canvasBlob(canvas,'image/jpeg',q);
+
+    if(blob&&(!bestBlob||blob.size<bestBlob.size)){
+     bestBlob=blob;
+    }
+
+    if(blob&&blob.size<=target){
+     bestBlob=blob;
+     break;
+    }
+   }
+
+   if(bestBlob&&bestBlob.size<=target)break;
+   scale*=0.85;
+  }
+
+  URL.revokeObjectURL(url);
+
+  if(!bestBlob)throw new Error('Compression failed.');
+
+  const link=URL.createObjectURL(bestBlob);
+  const saved=((1-bestBlob.size/file.size)*100).toFixed(1);
+
+  document.getElementById('compressResult').innerHTML=
+   `<div class="result">
+    Original: ${(file.size/1024).toFixed(1)} KB<br>
+    New size: ${(bestBlob.size/1024).toFixed(1)} KB<br>
+    Size change: ${saved}%<br>
+    Dimensions: ${canvas.width} × ${canvas.height}<br>
+    ${mode!=='normal'&&bestBlob.size>target?'Target size could not be reached for this image.':''}
+   </div>
+   <a class="primary" href="${link}" download="toolverse-compressed.jpg">Download image</a>`;
+
+ }catch(e){
+  alert('Image compression failed: '+e.message);
+ }
+}
+
 async function convertImage(){
  let file=document.getElementById('convertFile').files[0];
  if(!file)return alert('Please select an image.');
@@ -490,46 +573,98 @@ async function optimizePDF(){
  const result=document.getElementById('optimizeResult');
 
  if(!file)return alert('Please select a PDF.');
-
- if(file.size>50*1024*1024){
-  return alert('Please select a PDF smaller than 50 MB.');
+ if(file.size>30*1024*1024){
+  return alert('Please select a PDF smaller than 30 MB.');
  }
 
+ const levels={
+  low:{scale:0.85,quality:0.42},
+  balanced:{scale:1.2,quality:0.65},
+  high:{scale:1.6,quality:0.82}
+ };
+
  try{
-  result.textContent='Optimizing PDF...';
+  result.textContent='Reading PDF...';
 
-  const pdf=await PDFLib.PDFDocument.load(
-   await file.arrayBuffer()
-  );
+  pdfjsLib.GlobalWorkerOptions.workerSrc=
+   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-  const bytes=await pdf.save({
-   useObjectStreams:true
-  });
+  const data=await file.arrayBuffer();
+  const source=await pdfjsLib.getDocument({data}).promise;
 
-  const saved=file.size-bytes.length;
-  const difference=Math.abs(saved);
-  const percentage=(difference/file.size*100).toFixed(1);
+  if(source.numPages>30){
+   result.textContent='';
+   return alert('For this version, please use a PDF with 30 pages or fewer.');
+  }
 
-  downloadPDFBytes(bytes,'toolverse-optimized.pdf');
+  const setting=levels[
+   document.getElementById('pdfCompressionLevel').value
+  ];
 
-  if(saved>0){
+  let output=null;
+
+  for(let n=1;n<=source.numPages;n++){
+   result.textContent='Compressing page '+n+' of '+source.numPages+'...';
+
+   const page=await source.getPage(n);
+   const viewport=page.getViewport({scale:setting.scale});
+
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.ceil(viewport.width);
+   canvas.height=Math.ceil(viewport.height);
+
+   await page.render({
+    canvasContext:canvas.getContext('2d'),
+    viewport:viewport
+   }).promise;
+
+   const image=canvas.toDataURL('image/jpeg',setting.quality);
+
+   if(!output){
+    output=new jspdf.jsPDF({
+     unit:'pt',
+     format:[viewport.width,viewport.height],
+     compress:true
+    });
+   }else{
+    output.addPage([viewport.width,viewport.height]);
+   }
+
+   output.addImage(
+    image,'JPEG',0,0,viewport.width,viewport.height,
+    undefined,'FAST'
+   );
+
+   canvas.width=1;
+   canvas.height=1;
+  }
+
+  const bytes=new Uint8Array(output.output('arraybuffer'));
+  const oldKB=(file.size/1024).toFixed(1);
+  const newKB=(bytes.length/1024).toFixed(1);
+
+  downloadPDFBytes(bytes,'toolverse-compressed.pdf');
+
+  if(bytes.length<file.size){
+   const reduced=((1-bytes.length/file.size)*100).toFixed(1);
    result.innerHTML=
     `<div class="result">
-     Original: ${(file.size/1024).toFixed(1)} KB<br>
-     New size: ${(bytes.length/1024).toFixed(1)} KB<br>
-     Reduced by: ${percentage}%
+     Original size: ${oldKB} KB<br>
+     Compressed size: ${newKB} KB<br>
+     Size reduced by: ${reduced}%
      </div>`;
   }else{
    result.innerHTML=
     `<div class="result">
-     Original: ${(file.size/1024).toFixed(1)} KB<br>
-     New size: ${(bytes.length/1024).toFixed(1)} KB<br>
-     The file did not become smaller. The new version was downloaded anyway.
+     Original size: ${oldKB} KB<br>
+     New size: ${newKB} KB<br>
+     This PDF did not become smaller. Try another compression level.
      </div>`;
   }
+
  }catch(e){
   result.textContent='';
-  alert('Could not optimize this PDF. Check whether it is damaged or password-protected.');
+  alert('PDF compression failed: '+e.message);
  }
 }
 function countWords(){
